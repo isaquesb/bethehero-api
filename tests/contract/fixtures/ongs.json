@@ -1,0 +1,41 @@
+{
+  "POST /ongs 200": {
+    "status": 200,
+    "headers": {},
+    "bodyShape": {
+      "id": "__HEX8__"
+    },
+    "required_keys": ["id"],
+    "forbidden_keys": ["name", "email", "cellphone"],
+    "status_note": "Express default — no explicit status set in OngController.store. Keep 200, NOT 201."
+  },
+  "GET /ongs 200": {
+    "status": 200,
+    "headers": {
+      "x-total-count": "__NUMERIC_STRING__"
+    },
+    "bodyShape": "Array<OngResource>",
+    "itemShape": {
+      "id": "__HEX8__",
+      "name": "__STRING__",
+      "cellphone": "__STRING__",
+      "email": "__STRING__",
+      "city": "__STRING__",
+      "uf": "__STRING_LENGTH_2__",
+      "created_at": "__ISO8601__"
+    },
+    "required_keys": ["id", "name", "cellphone", "email", "city", "uf", "created_at"],
+    "forbidden_keys": ["updated_at"],
+    "note": "resource/ong.js strips updated_at — never expose it"
+  },
+  "GET /ongs/:ong_id/incidents 200": {
+    "status": 200,
+    "headers": {
+      "x-total-count": "__NUMERIC_STRING__"
+    },
+    "bodyShape": "Array<IncidentResource>",
+    "note": "Same shape as GET /incidents — see incidents.json",
+    "forbidden_keys_on_incident": ["updated_at", "ong_id"],
+    "forbidden_keys_on_nested_ong": ["updated_at"]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "GET /profile/incidents 200": {
+    "status": 200,
+    "requestHeaders": { "authorization": "<ong_id>" },
+    "headers": {
+      "x-total-count": "__NUMERIC_STRING__"
+    },
+    "bodyShape": "Array<IncidentWithNestedOng>",
+    "note": "Same shape as GET /incidents — see incidents.json. Filtered to incidents owned by the authorized ONG.",
+    "forbidden_keys_on_row": ["updated_at", "ong_id"],
+    "forbidden_keys_on_nested_ong": ["updated_at"],
+    "value_type": "string",
+    "value_type_note": "decimal column returned as JS string — do NOT parseFloat. Assert typeof === 'string'."
+  }
+}

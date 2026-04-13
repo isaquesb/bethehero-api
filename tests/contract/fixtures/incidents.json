@@ -1,0 +1,56 @@
+{
+  "GET /incidents 200": {
+    "status": 200,
+    "headers": {
+      "x-total-count": "__NUMERIC_STRING__"
+    },
+    "bodyShape": "Array<IncidentWithNestedOng>",
+    "itemShape": {
+      "id": "__INTEGER__",
+      "title": "__STRING__",
+      "description": "__STRING__",
+      "value": "__DECIMAL_STRING__",
+      "created_at": "__ISO8601__",
+      "ong": {
+        "id": "__HEX8__",
+        "name": "__STRING__",
+        "cellphone": "__STRING__",
+        "email": "__STRING__",
+        "city": "__STRING__",
+        "uf": "__STRING_LENGTH_2__",
+        "created_at": "__ISO8601__"
+      }
+    },
+    "required_keys_on_row": ["id", "title", "description", "value", "created_at", "ong"],
+    "forbidden_keys_on_row": ["updated_at", "ong_id"],
+    "required_keys_on_nested_ong": ["id", "name", "cellphone", "email", "city", "uf", "created_at"],
+    "forbidden_keys_on_nested_ong": ["updated_at"],
+    "value_type": "string",
+    "value_type_note": "decimal column returned as JS string — do NOT parseFloat. Assert typeof === 'string'."
+  },
+  "POST /incidents 200": {
+    "status": 200,
+    "requestHeaders": { "authorization": "<ong_id>" },
+    "requestBody": { "title": "Test", "description": "Test desc", "value": 120.50 },
+    "body": { "id": "__INTEGER__" },
+    "forbidden_keys": ["title", "description", "value", "ong_id"],
+    "status_note": "Express default — no explicit reply.status(201). Keep 200, NOT 201."
+  },
+  "DELETE /incidents/:id 204 success": {
+    "status": 204,
+    "body": "",
+    "body_note": "204 No Content — empty body"
+  },
+  "DELETE /incidents/:id 404 missing": {
+    "status": 404,
+    "body": { "error": "Register not found" },
+    "exact_error_string": true
+  },
+  "DELETE /incidents/:id 401 wrong owner": {
+    "status": 401,
+    "body": { "error": "Operation not permitted." },
+    "exact_error_string": true,
+    "trailing_period": true,
+    "note": "EXACT string with trailing period — legacy IncidentController.delete line 27. The period MUST be present."
+  }
+}
