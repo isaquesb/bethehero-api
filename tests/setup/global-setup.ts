@@ -2,12 +2,18 @@ import { execSync } from 'node:child_process'
 import { config } from 'dotenv'
 
 export async function setup() {
-  config({ path: '.env.test' })
-  if (!process.env.DATABASE_URL) {
+  config({ path: '.env.test', override: true })
+  const url = process.env.DATABASE_URL
+  if (!url) {
     throw new Error('.env.test missing DATABASE_URL')
   }
+  if (!url.includes('bethehero_test') && !url.includes('5433')) {
+    throw new Error(
+      `Refusing to migrate: DATABASE_URL does not look like the test database.\n  Got: ${url}\n  Expected: contains 'bethehero_test' or port ':5433'`
+    )
+  }
   execSync('npx drizzle-kit migrate', {
-    env: { ...process.env },
+    env: { ...process.env, DATABASE_URL: url },
     stdio: 'inherit',
     cwd: process.cwd(),
   })

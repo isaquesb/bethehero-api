@@ -56,48 +56,71 @@ function shape(row: {
   }
 }
 
-async function selectWithJoin(page: number, whereOngId?: string) {
-  const offset = (page - 1) * PAGE_SIZE
-  const baseQuery = db
-    .select({
-      id: incidents.id,
-      title: incidents.title,
-      description: incidents.description,
-      value: incidents.value,
-      created_at: incidents.created_at,
-      ong: {
-        id: ongs.id,
-        name: ongs.name,
-        cellphone: ongs.cellphone,
-        email: ongs.email,
-        city: ongs.city,
-        uf: ongs.uf,
-        created_at: ongs.created_at,
-      },
-    })
-    .from(incidents)
-    .innerJoin(ongs, eq(incidents.ong_id, ongs.id))
-
-  const rows = await (whereOngId
-    ? baseQuery.where(eq(incidents.ong_id, whereOngId)).limit(PAGE_SIZE).offset(offset)
-    : baseQuery.limit(PAGE_SIZE).offset(offset))
-
-  return rows.map(shape)
-}
 
 export async function listIncidents(page: number) {
-  const [countRow] = await db.select({ total: count() }).from(incidents)
-  const data = await selectWithJoin(page)
-  return { data, total: countRow.total }
+  // Wrap count + data in a transaction so both queries see the same snapshot.
+  // Without this, a concurrent insert/delete between the two statements would
+  // produce an inconsistent X-Total-Count vs actual row count.
+  return db.transaction(async (tx) => {
+    const [countRow] = await tx.select({ total: count() }).from(incidents)
+    const offset = (page - 1) * PAGE_SIZE
+    const rows = await tx
+      .select({
+        id: incidents.id,
+        title: incidents.title,
+        description: incidents.description,
+        value: incidents.value,
+        created_at: incidents.created_at,
+        ong: {
+          id: ongs.id,
+          name: ongs.name,
+          cellphone: ongs.cellphone,
+          email: ongs.email,
+          city: ongs.city,
+          uf: ongs.uf,
+          created_at: ongs.created_at,
+        },
+      })
+      .from(incidents)
+      .innerJoin(ongs, eq(incidents.ong_id, ongs.id))
+      .limit(PAGE_SIZE)
+      .offset(offset)
+    return { data: rows.map(shape), total: countRow.total }
+  })
 }
 
 export async function listIncidentsForOng(ongId: string, page: number) {
-  const [countRow] = await db
-    .select({ total: count() })
-    .from(incidents)
-    .where(eq(incidents.ong_id, ongId))
-  const data = await selectWithJoin(page, ongId)
-  return { data, total: countRow.total }
+  // Same transaction pattern — count and data see the same snapshot.
+  return db.transaction(async (tx) => {
+    const [countRow] = await tx
+      .select({ total: count() })
+      .from(incidents)
+      .where(eq(incidents.ong_id, ongId))
+    const offset = (page - 1) * PAGE_SIZE
+    const rows = await tx
+      .select({
+        id: incidents.id,
+        title: incidents.title,
+        description: incidents.description,
+        value: incidents.value,
+        created_at: incidents.created_at,
+        ong: {
+          id: ongs.id,
+          name: ongs.name,
+          cellphone: ongs.cellphone,
+          email: ongs.email,
+          city: ongs.city,
+          uf: ongs.uf,
+          created_at: ongs.created_at,
+        },
+      })
+      .from(incidents)
+      .innerJoin(ongs, eq(incidents.ong_id, ongs.id))
+      .where(eq(incidents.ong_id, ongId))
+      .limit(PAGE_SIZE)
+      .offset(offset)
+    return { data: rows.map(shape), total: countRow.total }
+  })
 }
 
 export type IncidentCreateInput = {
