@@ -1,4 +1,21 @@
+# Env (local secrets)
+.env
+.env.test
+
+# SQLite legacy
+*.sqlite3
+
+# Build output
+dist/
+
+# Test coverage
+coverage/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+
+# IDE
 .idea
-node_modules
-package-lock.json
-src/database/*.sqlite3

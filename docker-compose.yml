@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: bethehero_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bethehero
+      POSTGRES_PASSWORD: bethehero
+      POSTGRES_DB: bethehero
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bethehero -d bethehero"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  db_test:
+    image: postgres:16-alpine
+    container_name: bethehero_db_test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bethehero
+      POSTGRES_PASSWORD: bethehero
+      POSTGRES_DB: bethehero_test
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata_test:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bethehero -d bethehero_test"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  pgdata:
+  pgdata_test:
