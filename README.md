@@ -148,6 +148,8 @@ O servidor estará disponível em **http://localhost:3333**.
 
 > **Nota:** O arquivo `.env.test` é carregado automaticamente pelo Vitest antes de executar os testes (aponta para o banco `bethehero_test` na porta 5433). Nunca commite `.env` — ele está no `.gitignore`.
 
+> **⚠ Segurança:** Nunca commite o arquivo `.env` em repositórios git. Ele contém credenciais de banco de dados. Use `.env.example` como referência e crie seu próprio `.env` localmente. Se você suspeitar que `.env` foi commitado acidentalmente, verifique com `git ls-files .env` e remova com `git rm --cached .env` imediatamente.
+
 ---
 
 ## Comandos
