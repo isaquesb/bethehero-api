@@ -575,4 +575,18 @@ Esta versão mantém paridade 1:1 com o legado. As seguintes features foram deli
 
 ---
 
+## ⚠ Security Note — Known Risk (v2 milestone)
+
+O mecanismo de autenticação atual é **intencionalmente inseguro por design de paridade**:
+
+- O header `Authorization` carrega o `ong_id` bruto (string hex de 8 chars) sem nenhuma assinatura ou criptografia.
+- Qualquer pessoa que conheça (ou adivinhe) o ID de uma ONG pode impersonar essa ONG em `POST /incidents`, `DELETE /incidents/:id` e `GET /profile/incidents`.
+- O espaço de IDs é 16M possibilidades (4 bytes hex) — trivialmente brute-forçável.
+
+**Isso é um risco de segurança conhecido e deliberado** nesta versão, mantido para paridade funcional 1:1 com o código legado. A decisão está documentada em `.planning/PROJECT.md` (seção "Out of Scope").
+
+**Remediação planejada para v2:** substituir o `ong_id` bruto por JWT assinado com bcrypt para hash de senha — ver milestone v2 do projeto.
+
+---
+
 *Refatorado em abril/2026 como parte do roadmap Be The Hero. Veja `.planning/phases/01-api-refactor/` para o histórico completo de decisões e planos.*
