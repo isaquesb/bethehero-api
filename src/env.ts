@@ -8,4 +8,9 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 })
 
-export const env = envSchema.parse(process.env)
+const _result = envSchema.safeParse(process.env)
+if (!_result.success) {
+  console.error('Invalid environment variables:', _result.error.format())
+  process.exit(1)
+}
+export const env = _result.data
